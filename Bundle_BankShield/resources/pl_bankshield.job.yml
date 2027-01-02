@@ -2,63 +2,39 @@ resources:
   jobs:
     pl_bankshield:
       name: pl_BankShield
+      max_concurrent_runs: 1
+      performance_target: PERFORMANCE_OPTIMIZED
+      queue:
+        enabled: true
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
       tasks:
         - task_key: Bronze
-          disabled: false
-          email_notifications: {}
+          max_retries: 1
           notebook_task:
             notebook_path: ../src/pl_bankshield/bankshield_01_bronze.ipynb
-            source: WORKSPACE
-          run_if: ALL_SUCCESS
-          timeout_seconds: 0
-          webhook_notifications: {}
         - task_key: Silver
           depends_on:
             - task_key: Bronze
-          disabled: false
-          email_notifications: {}
+          max_retries: 1
           notebook_task:
             notebook_path: ../src/pl_bankshield/bankshield_02_silver.py
-            source: WORKSPACE
-          run_if: ALL_SUCCESS
-          timeout_seconds: 0
-          webhook_notifications: {}
-        - task_key: Fraud_Aleart
+        - task_key: Fraud_Alert
           depends_on:
             - task_key: Silver
-          disabled: false
-          email_notifications: {}
+          max_retries: 1
           environment_key: Default
           notebook_task:
             notebook_path: ../src/pl_bankshield/bankshield_03_fraud_rules.py
-            source: WORKSPACE
-          run_if: ALL_SUCCESS
-          timeout_seconds: 0
-          webhook_notifications: {}
         - task_key: Gold
           depends_on:
-            - task_key: Fraud_Aleart
-          disabled: false
-          email_notifications: {}
+            - task_key: Fraud_Alert
+          max_retries: 1
           environment_key: Default
           notebook_task:
             notebook_path: ../src/pl_bankshield/bankshield_04_gold.py
-            source: WORKSPACE
-          run_if: ALL_SUCCESS
-          timeout_seconds: 0
-      parameters:
-        - name: catalog
-          default: banking_dev
-      email_notifications:
-        no_alert_for_skipped_runs: false
       environments:
         - environment_key: Default
           spec:
             environment_version: "6"
-      max_concurrent_runs: 1
-      parent_path: /Workspace/Users/pratappophale84@gmail.com
-      performance_target: PERFORMANCE_OPTIMIZED
-      queue:
-        enabled: true
-      timeout_seconds: 0
-      webhook_notifications: {}
