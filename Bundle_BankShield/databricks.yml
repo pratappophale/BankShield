@@ -1,0 +1,41 @@
+# This is a Declarative Automation Bundle definition for Bundle_BankShield.
+# See https://docs.databricks.com/dev-tools/bundles/index.html for documentation.
+bundle:
+  name: Bundle_BankShield
+  uuid: e7b7b2f7-3f9c-4f25-8de1-24a10389dc70
+
+include:
+  - resources/*.yml
+
+# Variable declarations. These variables are assigned in the dev/prod targets below.
+variables:
+  catalog:
+    description: The catalog to use
+  schema:
+    description: The schema to use
+
+targets:
+  dev:
+    # The default target uses 'mode: development' to create a development copy.
+    # - Deployed resources get prefixed with '[dev my_user_name]'
+    # - Any job schedules and triggers are paused by default.
+    # See also https://docs.databricks.com/dev-tools/bundles/deployment-modes.html.
+    mode: development
+    default: true
+    workspace:
+      host: https://dbc-0bdb3234-9e53.cloud.databricks.com
+    variables:
+      catalog: bankshield_dev
+      schema: dev
+  prod:
+    mode: production
+    workspace:
+      host: https://dbc-0bdb3234-9e53.cloud.databricks.com
+      # We explicitly deploy to /Workspace/Users/pratappophale84@gmail.com to make sure we only have a single copy.
+      root_path: /Workspace/Users/pratappophale84@gmail.com/.bundle/${bundle.name}/${bundle.target}
+    variables:
+      catalog: bankshield_dev
+      schema: prod
+    permissions:
+      - user_name: pratappophale84@gmail.com
+        level: CAN_MANAGE
