@@ -1,0 +1,40 @@
+resources:
+  jobs:
+    pl_bankshield:
+      name: pl_BankShield
+      max_concurrent_runs: 1
+      performance_target: PERFORMANCE_OPTIMIZED
+      queue:
+        enabled: true
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+      tasks:
+        - task_key: Bronze
+          max_retries: 1
+          notebook_task:
+            notebook_path: ../src/pl_bankshield/bankshield_01_bronze.ipynb
+        - task_key: Silver
+          depends_on:
+            - task_key: Bronze
+          max_retries: 1
+          notebook_task:
+            notebook_path: ../src/pl_bankshield/bankshield_02_silver.py
+        - task_key: Fraud_Alert
+          depends_on:
+            - task_key: Silver
+          max_retries: 1
+          environment_key: Default
+          notebook_task:
+            notebook_path: ../src/pl_bankshield/bankshield_03_fraud_rules.py
+        - task_key: Gold
+          depends_on:
+            - task_key: Fraud_Alert
+          max_retries: 1
+          environment_key: Default
+          notebook_task:
+            notebook_path: ../src/pl_bankshield/bankshield_04_gold.py
+      environments:
+        - environment_key: Default
+          spec:
+            environment_version: "6"
